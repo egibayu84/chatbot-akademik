@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chatbot Akademik</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .chat-box {
+            width: 400px;
+            max-width: 90%;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header h2 {
+            font-size: 1.3rem;
+        }
+
+        .header p {
+            font-size: 0.8rem;
+            opacity: 0.9;
+        }
+
+        .messages {
+            height: 400px;
+            overflow-y: auto;
+            padding: 15px;
+            background: #f5f5f5;
+        }
+
+        .message {
+            margin-bottom: 12px;
+            display: flex;
+        }
+
+        .user {
+            justify-content: flex-end;
+        }
+
+        .bot {
+            justify-content: flex-start;
+        }
+
+        .bubble {
+            max-width: 80%;
+            padding: 10px 14px;
+            border-radius: 18px;
+            font-size: 14px;
+        }
+
+        .user .bubble {
+            background: #667eea;
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+
+        .bot .bubble {
+            background: white;
+            color: #333;
+            border-bottom-left-radius: 5px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .input-area {
+            display: flex;
+            padding: 15px;
+            background: white;
+            border-top: 1px solid #ddd;
+            gap: 10px;
+        }
+
+        .input-area input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .input-area input:focus {
+            border-color: #667eea;
+        }
+
+        .input-area button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .input-area button:hover {
+            background: #5a67d8;
+        }
+
+        .suggestions {
+            display: flex;
+            gap: 8px;
+            padding: 10px 15px;
+            background: white;
+            border-top: 1px solid #eee;
+            flex-wrap: wrap;
+        }
+
+        .suggestion {
+            background: #f0f0f0;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .suggestion:hover {
+            background: #667eea;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+<div class="chat-box">
+    <div class="header">
+        <h2>🤖 Chatbot Akademik</h2>
+        <p>STI - Siap membantu 24/7</p>
+    </div>
+
+    <div class="messages" id="messages">
+        <div class="message bot">
+            <div class="bubble">
+                Halo! 👋<br>
+                Silakan tanyakan:<br>
+                • jadwal kuliah<br>
+                • ruang kelas<br>
+                • dosen pengampu<br>
+                • syarat KRS<br>
+                • syarat skripsi<br>
+                • jadwal sidang
+            </div>
+        </div>
+    </div>
+
+    <div class="suggestions">
+        <span class="suggestion" onclick="ask('jadwal kuliah')">📚 jadwal kuliah</span>
+        <span class="suggestion" onclick="ask('syarat skripsi')">📖 syarat skripsi</span>
+        <span class="suggestion" onclick="ask('dosen pengampu')">👨‍🏫 dosen pengampu</span>
+        <span class="suggestion" onclick="ask('ruang kelas')">🏫 ruang kelas</span>
+    </div>
+
+    <div class="input-area">
+        <input type="text" id="input" placeholder="Ketik pertanyaan..." onkeypress="if(event.key==='Enter') sendMessage()">
+        <button onclick="sendMessage()">Kirim</button>
+    </div>
+</div>
+
+<script>
+    // Database FAQ (sama persis dengan kode Telegram sebelumnya)
+    const faq = {
+        "jadwal kuliah": "📚 Jadwal kuliah Kecerdasan Buatan: Kamis 10.00 - 11.30 WIB",
+        "ruang kelas": "🏫 Kelas 6A menggunakan LMS / Zoom",
+        "dosen pengampu": "👨‍🏫 Dosen pengampu: Dr. Ir. Muhammad Givi Efgivia, M.Kom",
+        "syarat krs": "📝 Syarat KRS: tidak ada tunggakan administrasi dan konsultasi dosen wali",
+        "jadwal sidang": "🎓 Jadwal sidang mengikuti kalender akademik fakultas",
+        "syarat skripsi": "📖 Syarat skripsi: lulus minimal 120 SKS dan proposal disetujui"
+    };
+
+    function cariJawaban(pertanyaan) {
+        let teks = pertanyaan.toLowerCase();
+        
+        for (let keyword in faq) {
+            if (teks.includes(keyword)) {
+                return faq[keyword];
+            }
+        }
+        
+        return "❌ Maaf, pertanyaan belum tersedia.\n\n💡 Coba tanyakan: jadwal kuliah, ruang kelas, dosen pengampu, syarat KRS, syarat skripsi, atau jadwal sidang";
+    }
+
+    function tambahPesan(pesan, pengirim) {
+        const messagesDiv = document.getElementById('messages');
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `message ${pengirim}`;
+        
+        const bubbleDiv = document.createElement('div');
+        bubbleDiv.className = 'bubble';
+        bubbleDiv.innerText = pesan;
+        
+        messageDiv.appendChild(bubbleDiv);
+        messagesDiv.appendChild(messageDiv);
+        
+        // Scroll ke bawah
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+
+    function sendMessage() {
+        const input = document.getElementById('input');
+        const pertanyaan = input.value.trim();
+        
+        if (pertanyaan === "") return;
+        
+        // Tampilkan pesan user
+        tambahPesan(pertanyaan, 'user');
+        
+        // Kosongkan input
+        input.value = "";
+        
+        // Cari jawaban
+        const jawaban = cariJawaban(pertanyaan);
+        
+        // Tampilkan jawaban bot (dikit delay biar natural)
+        setTimeout(() => {
+            tambahPesan(jawaban, 'bot');
+        }, 300);
+    }
+
+    function ask(pertanyaan) {
+        document.getElementById('input').value = pertanyaan;
+        sendMessage();
+    }
+</script>
+
+</body>
+</html>
